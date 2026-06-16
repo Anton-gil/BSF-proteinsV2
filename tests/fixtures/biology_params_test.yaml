@@ -1,0 +1,43 @@
+# tests/fixtures/biology_params_test.yaml
+#
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  FOR TESTING ONLY — DO NOT USE FOR PRODUCTION OR REPORTING              ║
+# ║                                                                          ║
+# ║  These are structurally plausible PLACEHOLDER values used solely to      ║
+# ║  make unit tests pass while the owner fills the real numbers from the    ║
+# ║  four canonical papers (see config/biology_params.yaml for citations).   ║
+# ║                                                                          ║
+# ║  The ballpark ranges below come from PROJECT.md §5's plain-English       ║
+# ║  descriptions ("~60–80% moisture", "~14–18:1 C:N"), NOT from the tables. ║
+# ║  The owner MUST replace config/biology_params.yaml values from the       ║
+# ║  actual paper tables before running any real experiment.                 ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+temperature:
+  optimal_lo_c: 27.0          # PLACEHOLDER — confirm from Tomberlin2009, Table 1
+  optimal_hi_c: 32.0          # PLACEHOLDER — confirm from Tomberlin2009, Table 1
+  lethal_lo_c: 15.0           # PLACEHOLDER — confirm from Tomberlin2009, Fig 2
+  lethal_hi_c: 42.0           # PLACEHOLDER — confirm from Tomberlin2009, Fig 2
+  stress_mortality_coeff_per_degC: 0.005  # PLACEHOLDER — derive from Tomberlin2009 mortality curve
+
+moisture:
+  optimal_lo_pct: 60.0        # PLACEHOLDER — confirm from Dortmans2017, Ch. 3
+  optimal_hi_pct: 80.0        # PLACEHOLDER — confirm from Dortmans2017, Ch. 3
+  stress_growth_penalty_per_pct: 0.01  # PLACEHOLDER — derive from Dortmans2017 growth data
+
+cn_ratio:
+  optimal_lo: 14.0            # PLACEHOLDER — confirm from Lalander2019, Table 2
+  optimal_hi: 18.0            # PLACEHOLDER — confirm from Lalander2019, Table 2
+  stress_growth_penalty_per_unit: 0.03  # PLACEHOLDER — derive from Lalander2019 data
+
+phases:
+  neonate_end_day: 3          # PLACEHOLDER — confirm from Oonincx2015, Table 1
+  exponential_end_day: 12     # PLACEHOLDER — confirm from Oonincx2015, Table 1
+  neonate_max_growth_rate_per_day: 0.10    # PLACEHOLDER — confirm from Oonincx2015
+  exponential_max_growth_rate_per_day: 0.25  # PLACEHOLDER — confirm from Oonincx2015
+
+mortality:
+  baseline_daily_rate: 0.003  # PLACEHOLDER — confirm from Tomberlin2009, Table 1
+
+feed_conversion:
+  efficiency: 0.15            # PLACEHOLDER — confirm FCR from Oonincx2015, Table 3

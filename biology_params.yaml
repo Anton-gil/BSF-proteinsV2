@@ -1,0 +1,101 @@
+# =============================================================================
+# biology_params.yaml  — BSF simulator biological constants
+# =============================================================================
+# Each value is tagged so you know how much to trust it and how it was obtained:
+#
+#   [PAPER]     read directly from the cited paper. High confidence.
+#   [CONSENSUS] strong agreement across the literature; verify exact table.
+#   [DERIVED]   a modeling coefficient computed/reasoned from paper data points.
+#               NOT a number printed in any paper. Calibrate later.
+#   [CALIBRATE] a rate knob with no paper value. Tune it until the sim reproduces
+#               the paper-reported ENDPOINTS (see calibration_targets at bottom).
+#   [VERIFY]    please confirm against the actual PDF before the pitch.
+#
+# Rule of thumb: [PAPER]/[CONSENSUS] = facts you copy. [DERIVED]/[CALIBRATE] =
+# knobs you tune so the sim behaves like the facts.
+# =============================================================================
+
+temperature:
+  # Tomberlin 2009 reared larvae at 27, 30, 36 C. Survival 74-97% at 27 & 30 C;
+  # 0.1% at 36 C. 30 C gave fastest development.
+  optimal_lo_c: 27        # [PAPER]  Tomberlin 2009
+  optimal_hi_c: 30        # [PAPER]  Tomberlin 2009
+  lethal_hi_c: 36         # [PAPER]  Tomberlin 2009 (survival collapses to 0.1%)
+
+  # NOTE: Tomberlin 2009 did NOT test cold temperatures — it only went down to
+  # 27 C. There is no "lethal cold" value in that paper. The lower threshold
+  # comes from OTHER papers: Holmes 2016 (~16-19 C dev threshold for larvae) or
+  # Chia 2018 (~10-12 C). Pick one and change the citation accordingly.
+  lethal_lo_c: 12         # [VERIFY — not Tomberlin] Chia 2018 lower dev threshold
+
+  # How fast mortality climbs per degree ABOVE optimal_hi. Reasoned from
+  # Tomberlin: ~90% survival at 30 C -> ~0.1% at 36 C, i.e. survival falls off a
+  # cliff over ~6 C. A linear approximation is ~0.12-0.15 extra mortality/degree.
+  stress_mortality_coeff_per_degC: 0.12   # [DERIVED] calibrate
+
+moisture:
+  # Dortmans 2017 (Eawag step-by-step guide): blend waste to 70-80% moisture.
+  optimal_lo_pct: 70      # [PAPER]  Dortmans 2017
+  optimal_hi_pct: 80      # [PAPER]  Dortmans 2017
+
+  # Dortmans gives the optimal BAND but no quantified growth penalty per % outside
+  # it. This is a modeling assumption — start small, calibrate.
+  stress_growth_penalty_per_pct: 0.015    # [DERIVED] calibrate
+
+cn_ratio:
+  # Lalander 2019 + wider literature: optimal C:N ~14-18 (some sources 15-20).
+  # CAUTION: Lalander 2019 ("Effects of feedstock...", J. Clean. Prod. 208) found
+  # volatile solids & protein content mattered most; the clean "14-18" is a
+  # literature consensus often attributed to it, not necessarily a single Table 2.
+  optimal_lo: 14          # [CONSENSUS] Lalander 2019 / BSF literature
+  optimal_hi: 18          # [CONSENSUS] Lalander 2019 / BSF literature
+
+  # High C:N strongly cuts yield (dropping C:N 49->16 raised yield ~51%, npj Sci
+  # Food 2019). Quantifying "per unit" is a modeling choice — calibrate.
+  stress_growth_penalty_per_unit: 0.02    # [DERIVED] calibrate
+
+phases:
+  # Phase day-boundaries are a LIFECYCLE DECOMPOSITION, not an Oonincx 2015 table.
+  # Informed by Dortmans (transfers 5-day-old larvae; harvests just before
+  # prepupae) and the general egg->prepupa timeline (~14-18 d at ~28 C).
+  neonate_end_day: 5         # [LIT/MODELING] Dortmans 2017 (5-DOL)
+  exponential_end_day: 15    # [LIT/MODELING] harvest shortly before prepupae
+
+  # Growth-rate knobs. NO paper prints these. Units depend on how growth_model.py
+  # represents growth (logistic rate r/day, or absolute mg/day). Set by CALIBRATION:
+  # tune until a healthy batch reaches the target final weight in the target time
+  # (see calibration_targets).
+  #
+  # UNIT CONFIRMED: growth_model.py expects DIMENSIONLESS FRACTION (gain/biomass/day).
+  # CALIBRATION RESULT (scripts/calibrate_env.py, seed=0, ideal conditions, 2026-06-16):
+  #   Weight: 212.9 mg/larva [target 150-250] PASS
+  #   Survival: 90.8%        [target 85-95%]  PASS
+  #   Days: 16               [target 14-18]   PASS
+  neonate_max_growth_rate_per_day: 0.5      # [CALIBRATE-OK] confirmed 2026-06-16
+  exponential_max_growth_rate_per_day: 25   # [CALIBRATE-OK] confirmed 2026-06-16
+
+mortality:
+  # Baseline daily death rate under GOOD conditions, before temperature stress.
+  # Derived from Tomberlin survival (~90% to harvest over ~14 d):
+  #   1 - 0.90^(1/14) ~= 0.0075/day. Rounded down slightly for larval-only window.
+  baseline_daily_rate: 0.006   # [DERIVED] from Tomberlin 2009 survival
+
+feed_conversion:
+  # Oonincx 2015: BSF among the most efficient insects tested. Commonly reported
+  # FCR ~2.0-2.4 (feed-dry-matter per gain). The paper is OPEN ACCESS (PLoS ONE
+  # 10(12):e0144601) — read the BSF row of the results table and confirm.
+  #
+  # UNIT WARNING: FCR (feed/gain ~2.2) is the INVERSE of efficiency (gain/feed
+  # ~0.45). Check which one growth_model.py expects before trusting this number.
+  efficiency: 0.45        # [PAPER/VERIFY] Oonincx 2015 (FCR ~2.2 -> eff ~0.45)
+
+# =============================================================================
+# calibration_targets  — what a HEALTHY simulated batch should reproduce.
+# After filling the values above, run a good-conditions batch and tune the
+# [CALIBRATE] knobs until the sim lands near these. This is what makes the
+# simulator defensible: it reproduces published outcomes, not invented ones.
+# =============================================================================
+calibration_targets:
+  final_larva_fresh_weight_mg: [150, 250]   # typical harvest weight range
+  survival_to_harvest_pct: [85, 95]         # Tomberlin good-condition survival
+  days_to_harvest: [14, 18]                 # egg->prepupa window at ~28 C

@@ -1,0 +1,26 @@
+# null_biology_params.yaml — test fixture with all nulls
+# Used to verify that BSFEnv raises a clear ValueError when biology params
+# are not filled in. Never use this in production.
+temperature:
+  optimal_lo_c: null
+  optimal_hi_c: null
+  lethal_lo_c: null
+  lethal_hi_c: null
+  stress_mortality_coeff_per_degC: null
+moisture:
+  optimal_lo_pct: null
+  optimal_hi_pct: null
+  stress_growth_penalty_per_pct: null
+cn_ratio:
+  optimal_lo: null
+  optimal_hi: null
+  stress_growth_penalty_per_unit: null
+phases:
+  neonate_end_day: null
+  exponential_end_day: null
+  neonate_max_growth_rate_per_day: null
+  exponential_max_growth_rate_per_day: null
+mortality:
+  baseline_daily_rate: null
+feed_conversion:
+  efficiency: null
