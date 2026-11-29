@@ -1,5 +1,7 @@
 # BSF Feed Optimizer — V2
 
+> This is a from-scratch rebuild of [BSF-proteins](https://github.com/Anton-gil/BSF-proteins) (V1, feature-complete with a deployed demo). V2 redoes the core optimizer with a more rigorous RL-vs-baseline evaluation; see Status below for current progress.
+
 An internal decision system for our Black Soldier Fly larvae rearing operation.
 Given the current state of a larval batch, it recommends the day's feeding
 action (amount, target C:N ratio, moisture), and proves with evidence whether a
